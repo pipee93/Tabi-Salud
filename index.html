@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tabi Salud - Conoce y Optimiza tu Plan de Salud</title>
+    
+    <!-- PapaParse para procesamiento robusto de CSV -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    
+    <!-- Leaflet CSS inlined -->
+    <style>
+        /* Leaflet CSS v1.9.4 - Essential styles only */
+        .leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane > svg,.leaflet-pane > canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}.leaflet-container{overflow:hidden}.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-user-drag:none}.leaflet-tile::selection{background:transparent}.leaflet-safari .leaflet-tile{image-rendering:-webkit-optimize-contrast}.leaflet-safari .leaflet-tile-container{width:1600px;height:1600px;-webkit-transform-origin:0 0}.leaflet-marker-icon,.leaflet-marker-shadow{display:block}.leaflet-container .leaflet-overlay-pane svg{pointer-events:auto}.leaflet-container .leaflet-overlay-pane path{fill:none}.leaflet-container .leaflet-overlay-pane path.leaflet-interactive{pointer-events:visiblePainted;pointer-events:auto}.leaflet-container{background:#ddd;outline-offset:1px}.leaflet-container a{color:#0078A8}.leaflet-zoom-box{border:2px dotted #38f;background:rgba(255,255,255,0.5)}.leaflet-container{font:12px/1.5 "Helvetica Neue", Arial, Helvetica, sans-serif}.leaflet-bar{box-shadow:0 1px 5px rgba(0,0,0,0.65);border-radius:4px}.leaflet-bar a{background-color:#fff;border-bottom:1px solid #ccc;width:26px;height:26px;line-height:26px;display:block;text-align:center;text-decoration:none;color:black}.leaflet-bar a:hover{background-color:#f4f4f4}.leaflet-bar a:first-child{border-top-left-radius:4px;border-top-right-radius:4px}.leaflet-bar a:last-child{border-bottom-left-radius:4px;border-bottom-right-radius:4px;border-bottom:none}.leaflet-bar a.leaflet-disabled{cursor:default;background-color:#f4f4f4;color:#bbb}.leaflet-touch .leaflet-bar a{width:30px;height:30px;line-height:30px}.leaflet-touch .leaflet-bar a:first-child{border-top-left-radius:2px;border-top-right-radius:2px}.leaflet-touch .leaflet-bar a:last-child{border-bottom-left-radius:2px;border-bottom-right-radius:2px}.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px}.leaflet-popup-content-wrapper{padding:1px;text-align:left;border-radius:12px;background:#fff}.leaflet-popup-content{margin:13px 24px 13px 20px;line-height:1.3;font-size:13px;font-size:1.08333em;min-height:1px}.leaflet-popup-content p{margin:16px 0}.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-left:-20px;overflow:hidden;pointer-events:none}.leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;pointer-events:auto;-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);-ms-transform:rotate(45deg);transform:rotate(45deg);background:white;border:1px solid #ccc}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:white;color:#333;box-shadow:0 3px 14px rgba(0,0,0,0.4)}.leaflet-container a.leaflet-popup-close-button{position:absolute;top:0;right:0;border:none;text-align:center;width:24px;height:24px;font:16px/24px Tahoma, Verdana, sans-serif;color:#757575;text-decoration:none;background:transparent}.leaflet-container a.leaflet-popup-close-button:hover,.leaflet-container a.leaflet-popup-close-button:focus{color:#585858}.leaflet-popup-scrolled{overflow:auto}.leaflet-oldie .leaflet-popup-content-wrapper{-ms-zoom:1}.leaflet-oldie .leaflet-popup-tip{width:24px;margin:0 auto;-ms-filter:"progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";filter:progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)}.leaflet-oldie .leaflet-control-zoom,.leaflet-oldie .leaflet-control-layers,.leaflet-oldie .leaflet-popup-content-wrapper,.leaflet-oldie .leaflet-popup-tip{border:1px solid #999}.leaflet-div-icon{background:#fff;border:1px solid #666}.leaflet-tooltip{position:absolute;padding:6px;background-color:#fff;border:1px solid #fff;border-radius:3px;color:#222;white-space:nowrap;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,0.4)}.leaflet-tooltip.leaflet-tooltip-bottom:before{border-bottom-color:#fff}.leaflet-tooltip.leaflet-tooltip-top:before{border-top-color:#fff}.leaflet-tooltip.leaflet-tooltip-left:before{border-left-color:#fff}.leaflet-tooltip.leaflet-tooltip-right:before{border-right-color:#fff}
+    </style>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #ffffff;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+        
+        .nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+            z-index: 1000;
+            padding: 1rem 2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2563eb;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav-link {
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: #64748b;
+            font-weight: 500;
+        }
+        
+        .nav-link:hover {
+            background: #eff6ff;
+            color: #2563eb;
+        }
+        
+        .hero-section {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #ffffff 0%, #eff6ff 50%, #bae6fd 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 2rem 4rem;
+            text-align: center;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+            line-height: 1.1;
+        }
+        
+        .hero-subtitle {
+            font-size: 1.3rem;
+            color: #64748b;
+            margin-bottom: 3rem;
+            line-height: 1.5;
+        }
+        
+        .cta-button {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 1rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+        
+        .cta-button:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.4);
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #64748b;
+            font-size: 0.9rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .scroll-arrow {
+            width: 20px;
+            height: 20px;
+            border-right: 2px solid #64748b;
+            border-bottom: 2px solid #64748b;
+            transform: rotate(45deg);
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0) rotate(45deg);
+            }
+            40% {
+                transform: translateY(-10px) rotate(45deg);
+            }
+            60% {
+                transform: translateY(-5px) rotate(45deg);
+            }
+        }
+        
+        .map-section {
+            min-height: 100vh;
+            display: flex;
+            background: #ffffff;
+        }
+        
+        .map-sidebar {
+            width: 400px;
+            background: #eff6ff;
+            border-right: 1px solid #c7d2fe;
+            padding: 1.5rem;
+            overflow-y: auto;
+            height: calc(100vh - 80px);
+        }
+        
+        .map-title {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+        
+        .map-subtitle {
+            font-size: 1rem;
+            color: #64748b;
+            margin-bottom: 1.5rem;
+        }
+        
+        .isapre-selector {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .isapre-selector label {
+            display: block;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .isapre-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #c7d2fe;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            background: white;
+            color: #1e293b;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .isapre-select:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .search-container {
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-box {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            background: white;
+            transition: border-color 0.3s ease;
+        }
+        
+        .search-box:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .filters {
+            margin-bottom: 1.5rem;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 0.4rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .filter-btn {
+            padding: 0.6rem 1rem;
+            border: 1px solid #cbd5e1;
+            background: white;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 500;
+        }
+        
+        .filter-btn:hover {
+            background: #eff6ff;
+            transform: translateY(-1px);
+        }
+        
+        .filter-btn.active {
+            background: #2563eb;
+            color: white;
+            border-color: #2563eb;
+        }
+        
+        .provider-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            height: calc(100vh - 480px);
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+        
+        .provider-item {
+            padding: 1.25rem;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border-left: 4px solid #2563eb;
+        }
+        
+        .provider-item:hover {
+            background: #eff6ff;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.1);
+            transform: translateY(-1px);
+        }
+        
+        .provider-name {
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: #1e293b;
+            font-size: 0.95rem;
+            line-height: 1.3;
+        }
+        
+        .provider-address {
+            font-size: 0.85rem;
+            color: #64748b;
+            line-height: 1.3;
+            margin-bottom: 0.75rem;
+        }
+        
+        .isapre-tags {
+            display: flex;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+        
+        .isapre-tag {
+            padding: 0.2rem 0.6rem;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: white;
+        }
+        
+        .isapre-tag.nueva-masvida {
+            background: #2563eb;
+        }
+        
+        .isapre-tag.banmedica {
+            background: #059669;
+        }
+        
+        .isapre-tag.consalud {
+            background: #dc2626;
+        }
+        
+        .isapre-tag.colmena {
+            background: #d97706;
+        }
+        
+        .isapre-tag.vida-tres {
+            background: #7c3aed;
+        }
+        
+        .isapre-tag.cruz-blanca {
+            background: #0891b2;
+        }
+        
+        .isapre-tag.mas-vida {
+            background: #be185d;
+        }
+        
+        .map-container {
+            flex: 1;
+            position: relative;
+        }
+        
+        #map {
+            width: 100%;
+            height: calc(100vh - 80px);
+            z-index: 1;
+        }
+        
+        .custom-marker {
+            border: 3px solid white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .custom-marker:hover {
+            transform: scale(1.2);
+        }
+        
+        .custom-marker.clinica {
+            background: #2563eb;
+            box-shadow: 0 3px 12px rgba(37, 99, 235, 0.4);
+        }
+        
+        .custom-marker.laboratorio {
+            background: #059669;
+            box-shadow: 0 3px 12px rgba(5, 150, 105, 0.4);
+        }
+        
+        .custom-marker.imagenologia {
+            background: #dc2626;
+            box-shadow: 0 3px 12px rgba(220, 38, 38, 0.4);
+        }
+        
+        /* Asegurar que los popups siempre sean visibles */
+        .leaflet-popup-pane {
+            z-index: 1000 !important;
+        }
+        .leaflet-popup {
+            z-index: 1000 !important;
+        }
+        .leaflet-marker-pane {
+            z-index: 600 !important;
+        }
+        .leaflet-marker-icon {
+            z-index: 600 !important;
+        }
+        .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            min-width: 280px;
+        }
+        
+        .popup-content {
+            padding: 0.5rem;
+        }
+        
+        .popup-title {
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+        
+        .popup-address {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+        }
+        
+        .popup-isapres {
+            margin-bottom: 0.75rem;
+        }
+        
+        .popup-type {
+            background: #f1f5f9;
+            color: #1e293b;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: inline-block;
+        }
+        
+        .benefits-section {
+            padding: 120px 2rem;
+            background: linear-gradient(135deg, #ffffff 0%, #eff6ff 100%);
+        }
+        
+        .benefits-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+        }
+        
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #64748b;
+            margin-bottom: 4rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 3rem;
+        }
+        
+        .benefit-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .benefit-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+        }
+        
+        .benefit-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 2rem;
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.25);
+        }
+        
+        .benefit-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1.5rem;
+        }
+        
+        .benefit-description {
+            color: #64748b;
+            line-height: 1.7;
+            font-size: 1.05rem;
+        }
+        
+        .contact-section {
+            padding: 120px 2rem;
+            background: white;
+        }
+        
+        .contact-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .contact-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            margin-top: 4rem;
+        }
+        
+        .contact-form {
+            background: #eff6ff;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 30px rgba(37, 99, 235, 0.08);
+        }
+        
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 2rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .form-textarea {
+            width: 100%;
+            padding: 1rem;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            font-size: 1rem;
+            resize: vertical;
+            min-height: 120px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+        
+        .form-textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+        
+        .submit-btn {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.25);
+        }
+        
+        .submit-btn:hover {
+            background: linear-gradient(135deg, #1d4ed8, #1e40af);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(37, 99, 235, 0.35);
+        }
+        
+        .comment-section {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.08);
+            border: 1px solid #e2e8f0;
+        }
+        
+        .comment-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 1rem;
+        }
+        
+        .comment-subtitle {
+            color: #64748b;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+        
+        .footer {
+            background: #1e293b;
+            color: white;
+            padding: 3rem 2rem 2rem;
+            text-align: center;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-text {
+            color: #94a3b8;
+            margin-bottom: 2rem;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: #64748b;
+        }
+        
+        .error {
+            text-align: center;
+            padding: 2rem;
+            color: #dc2626;
+            background: #fef2f2;
+            border-radius: 8px;
+        }
+        
+        @media (max-width: 968px) {
+            .map-section {
+                flex-direction: column;
+            }
+            
+            .map-sidebar {
+                width: 100%;
+                height: auto;
+                border-right: none;
+                border-bottom: 1px solid #c7d2fe;
+                max-height: 50vh;
+                padding: 1rem;
+                display: flex;
+                flex-direction: column;
+            }
+            
+            .map-title {
+                font-size: 1.4rem;
+                margin-bottom: 0.5rem;
+            }
+            
+            .map-subtitle {
+                font-size: 0.85rem;
+                margin-bottom: 1rem;
+                line-height: 1.3;
+            }
+            
+            .isapre-selector {
+                padding: 0.8rem;
+                margin-bottom: 1rem;
+            }
+            
+            .isapre-selector label {
+                font-size: 0.85rem;
+                margin-bottom: 0.3rem;
+            }
+            
+            .isapre-select {
+                padding: 0.6rem;
+                font-size: 0.85rem;
+            }
+            
+            .search-container {
+                margin-bottom: 1rem;
+            }
+            
+            .search-box {
+                padding: 0.6rem;
+                font-size: 0.85rem;
+            }
+            
+            .filters {
+                margin-bottom: 1rem;
+            }
+            
+            .filter-buttons {
+                gap: 0.3rem;
+                margin-bottom: 0.75rem;
+            }
+            
+            .filter-btn {
+                padding: 0.5rem 0.7rem;
+                font-size: 0.75rem;
+            }
+            
+            .provider-list {
+                flex: 1;
+                height: auto;
+                min-height: 120px;
+                max-height: 180px;
+                overflow-y: auto;
+                padding-right: 0.5rem;
+            }
+            
+            .provider-item {
+                padding: 0.8rem;
+                margin-bottom: 0.5rem;
+            }
+            
+            .provider-name {
+                font-size: 0.85rem;
+                margin-bottom: 0.3rem;
+            }
+            
+            .provider-address {
+                font-size: 0.75rem;
+                margin-bottom: 0.5rem;
+            }
+            
+            .isapre-tag {
+                font-size: 0.65rem;
+                padding: 0.15rem 0.4rem;
+            }
+            
+            #map {
+                height: 40vh;
+                min-height: 300px;
+            }
+            
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .section-title {
+                font-size: 2.5rem;
+            }
+            
+            .contact-content {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .benefits-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .map-sidebar {
+                max-height: 45vh;
+                padding: 0.75rem;
+            }
+            
+            .map-title {
+                font-size: 1.3rem;
+                margin-bottom: 0.4rem;
+            }
+            
+            .map-subtitle {
+                font-size: 0.8rem;
+                margin-bottom: 0.8rem;
+            }
+            
+            .isapre-selector {
+                padding: 0.7rem;
+                margin-bottom: 0.8rem;
+            }
+            
+            .search-container {
+                margin-bottom: 0.8rem;
+            }
+            
+            .filters {
+                margin-bottom: 0.8rem;
+            }
+	    .filter-buttons {
+                margin-bottom: 0.6rem;
+            }
+            
+            .provider-list {
+                min-height: 100px;
+                max-height: 150px;
+            }
+            
+            .provider-item {
+                padding: 0.7rem;
+            }
+            
+            .provider-name {
+                font-size: 0.8rem;
+            }
+            
+            .provider-address {
+                font-size: 0.7rem;
+            }
+            
+            #map {
+                height: 38vh;
+                min-height: 280px;
+            }
+            
+            .hero-title {
+                font-size: 2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        section {
+            scroll-margin-top: 80px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="nav">
+        <div class="nav-content">
+            <div class="logo">Tabi Salud</div>
+            <div class="nav-links">
+                <a href="#mapa" class="nav-link">Mapa de Prestadores</a>
+                <a href="#beneficios" class="nav-link">Beneficios</a>
+                <a href="#contacto" class="nav-link">Contacto</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 class="hero-title">Tabi Salud: Conoce y Optimiza tu Plan de Salud</h1>
+            <p class="hero-subtitle">Tu viaje en salud ya no es un problema. Encuentra rápidamente clínicas, laboratorios y centros de imagenología compatibles con tu ISAPRE o plan de salud complementario.</p>
+            <a href="#mapa" class="cta-button">Explorar Prestadores</a>
+        </div>
+        <div class="scroll-indicator">
+            <span>Descubre más</span>
+            <div class="scroll-arrow"></div>
+        </div>
+    </section>
+
+    <section id="mapa" class="map-section">
+        <div class="map-sidebar">
+            <h2 class="map-title">Red de Prestadores</h2>
+            <p class="map-subtitle">Encuentra todos los prestadores de salud cerca de ti y compatibles con tu plan de salud</p>
+            
+            <div class="isapre-selector">
+                <label for="isapreFilter">Selecciona tu ISAPRE:</label>
+                <select id="isapreFilter" class="isapre-select">
+                    <option value="all">Todas las ISAPREs</option>
+                </select>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" class="search-box" placeholder="Buscar por nombre o ubicación" id="searchInput">
+            </div>
+            
+            <div class="filters">
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-type="all">
+                        <span>🏥</span> Todos
+                    </button>
+                    <button class="filter-btn" data-type="clinica">
+                        <span>⚕️</span> Clínicas
+                    </button>
+                    <button class="filter-btn" data-type="laboratorio">
+                        <span>🔬</span> Laboratorios
+                    </button>
+                    <button class="filter-btn" data-type="imagenologia">
+                        <span>🏢</span> Imagenología
+                    </button>
+                </div>
+            </div>
+            
+            <div class="provider-list" id="providerList">
+                <div class="loading">Cargando prestadores...</div>
+            </div>
+        </div>
+        
+        <div class="map-container">
+            <div id="map"></div>
+        </div>
+    </section>
+
+    <section id="beneficios" class="benefits-section">
+        <div class="benefits-container">
+            <h2 class="section-title">¿Por qué elegir Tabi Salud?</h2>
+            <p class="section-subtitle">Descubre las ventajas de nuestra plataforma y cómo podemos ayudarte a optimizar tu experiencia de salud</p>
+            
+            <div class="benefits-grid">
+                <div class="benefit-card">
+                    <div class="benefit-icon">🗺️</div>
+                    <h3 class="benefit-title">Toda tu red asistencial en un solo lugar</h3>
+                    <p class="benefit-description">
+                        A través de tu plan de salud, Tabi entrega el listado de los prestadores de salud incluidos en tu cobertura para que puedas maximizar tu plan. Tabi complementa recintos de atención médica con laboratorios que son cubiertos por tu plan de salud.
+                    </p>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="benefit-icon">⚡</div>
+                    <h3 class="benefit-title">Información en Tiempo Real</h3>
+                    <p class="benefit-description">
+                        Accede a datos actualizados sobre ubicaciones exactas, compatibilidades de ISAPRE y tipos de servicios disponibles en cada centro médico.
+                    </p>
+                </div>
+                
+                <div class="benefit-card">
+                    <div class="benefit-icon">💎</div>
+                    <h3 class="benefit-title">Transparencia en los costos de atención</h3>
+                    <p class="benefit-description">
+                        Al asociarse con tu plan de salud, Tabi Salud entrega los costos estimados de atención. Ya sea de una consulta o de algún examen de laboratorio o imágenes.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contacto" class="contact-section">
+        <div class="contact-container">
+            <h2 class="section-title">¿Quieres ser uno de los primeros en usarlo?</h2>
+            <p class="section-subtitle">Tabi se encuentra en etapa de desarrollo. Si quieres conocer más y participar en el desarrollo y piloto como primeros usuarios, déjanos tu contacto y comentarios de qué es lo que te parece la propuesta y qué te gustaría que incorporara.</p>
+            
+            <div class="contact-content">
+                <div class="contact-form">
+                    <h3 class="form-title">Déjanos un comentario</h3>
+                    <form id="contactForm" name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+                        <input type="hidden" name="form-name" value="contact">
+                        <p style="display:none;">
+                            <label>Don't fill this out if you're human: <input name="bot-field" /></label>
+                        </p>   
+                        <!-- Resto de los campos del formulario -->
+                        <div class="form-group">
+                            <label class="form-label" for="name">Nombre</label>
+                            <input type="text" class="form-input" id="name" name="name" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="email">Correo electrónico</label>
+                            <input type="email" class="form-input" id="email" name="email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="message">Mensaje</label>
+                            <textarea class="form-textarea" id="message" name="message" placeholder="Cuéntanos qué te parece la propuesta y qué te gustaría que incorporara..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="submit-btn">Enviar mensaje</button>
+                    </form>
+                </div>
+                
+                <div class="comment-section">
+                    <h3 class="comment-title">¡Gracias por tu interés!</h3>
+                    <p class="comment-subtitle">
+                        Al unirte a nuestro programa piloto, serás parte del desarrollo de una herramienta que revolucionará la forma en que las personas acceden a la atención médica en Chile.
+                    </p>
+                    <div style="margin-top: 2rem; text-align: center;">
+                        <div style="background: #f0f9ff; padding: 2rem; border-radius: 12px; border-left: 4px solid #2563eb;">
+                            <h4 style="color: #1e293b; margin-bottom: 1rem; font-size: 1.1rem;">¿Qué obtienes al unirte?</h4>
+                            <ul style="text-align: left; color: #64748b; line-height: 1.6;">
+                                <li>• Acceso anticipado a Tabi Salud</li>
+                                <li>• Influencia directa en las funcionalidades</li>
+                                <li>• Soporte prioritario</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-logo">Tabi Salud</div>
+            <p class="footer-text">Conectando personas con la mejor atención médica en Chile</p>
+            <p class="footer-text">© 2024 Tabi Salud. Todos los derechos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    
+    <script>
+        let allProviders = [];
+        let map;
+        let markersLayer;
+        let allMarkers = [];
+        let currentISAPREFilter = 'all';
+        let currentTypeFilter = 'all';
+
+        const GOOGLE_SHEETS_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSXZziy98wzGAv614qyyF9gIa9DGF-OQD2K-oZoMwM_2FKEE53pSXe1rxG1rewDz_f9P9zR9EDlYgWv/pub?output=csv';
+
+        async function loadProvidersFromGoogleSheets() {
+            const providerList = document.getElementById('providerList');
+            
+            try {
+                providerList.innerHTML = '<div class="loading">Cargando prestadores desde Google Sheets...</div>';
+                
+                const response = await fetch(GOOGLE_SHEETS_URL);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                
+                const csvText = await response.text();
+                
+                Papa.parse(csvText, {
+                    header: true,
+                    skipEmptyLines: true,
+                    encoding: "UTF-8",
+                    complete: function(results) {
+                        console.log('Datos parseados:', results.data);
+                        
+                        allProviders = results.data
+                            .filter(row => {
+                                const hasName = row.nombre && row.nombre.trim();
+                                const hasLat = row.latitud && !isNaN(parseFloat(row.latitud));
+                                const hasLng = row.longitud && !isNaN(parseFloat(row.longitud));
+                                const hasIsapre = row.isapre && row.isapre.trim();
+                                return hasName && hasLat && hasLng && hasIsapre;
+                            })
+                            .map(row => ({
+                                name: row.nombre.trim(),
+                                address: (row.direccion || '').trim(),
+                                lat: parseFloat(row.latitud),
+                                lng: parseFloat(row.longitud),
+                                isapre: row.isapre.trim(),
+                                type: (row.tipo || 'clinica').toLowerCase().trim()
+                            }));
+                        
+                        console.log(`✓ Cargados ${allProviders.length} prestadores desde Google Sheets`);
+                        
+                        if (allProviders.length > 0) {
+                            initializeInterface();
+                        } else {
+                            throw new Error('No se encontraron prestadores válidos en el CSV');
+                        }
+                    },
+                    error: function(error) {
+                        throw error;
+                    }
+                });
+                
+            } catch (error) {
+                console.error('Error al cargar datos:', error);
+                providerList.innerHTML = `
+                    <div class="error">
+                        Error al cargar datos desde Google Sheets. 
+                        <br><small>${error.message}</small>
+                        <br><br>
+                        <button onclick="loadSampleData()" style="padding: 0.5rem 1rem; background: #2563eb; color: white; border: none; border-radius: 6px; cursor: pointer;">
+                            Usar datos de ejemplo
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        const sampleProviders = [
+            { name: 'NUEVA CLINICA CORDILLERA', address: 'Av. Alejandro Fleming 7889, Las Condes', lat: -33.4252884515511, lng: -70.550490405989, isapre: 'Nueva Masvida', type: 'clinica' },
+            { name: 'CLINICA SANTA MARIA: CENTRO MEDICO LOS DOMINICOS', address: 'Av. Apoquindo 7331, Las Condes', lat: -33.4088803480901, lng: -70.5526957375637, isapre: 'Nueva Masvida', type: 'clinica' },
+            { name: 'CLINICA UNIVERSIDAD DE LOS ANDES', address: 'Av Plaza 2501, Las Condes', lat: -33.4053498810971, lng: -70.5034830358881, isapre: 'Nueva Masvida', type: 'clinica' },
+            { name: 'CLINICA ALEMANA: VITACURA', address: 'Av. Manquehue Nte. 1410, Vitacura', lat: -33.3928032781707, lng: -70.5726601941964, isapre: 'Nueva Masvida', type: 'clinica' },
+            { name: 'CLINICA LAS CONDES', address: 'Lo Fontecilla 441, Las Condes', lat: -33.3837297419859, lng: -70.530501380705, isapre: 'Nueva Masvida', type: 'clinica' },
+            { name: 'LABOCENTER', address: 'José Manuel Infante 146, Providencia', lat: -33.4328170867107, lng: -70.6231518763047, isapre: 'Nueva Masvida', type: 'laboratorio' },
+            { name: 'LABORATORIO BIONET', address: 'Cerro Colorado 5030, Las Condes', lat: -33.4036806779498, lng: -70.5799938089711, isapre: 'Nueva Masvida', type: 'laboratorio' }
+        ];
+
+        function initializeInterface() {
+            initializeISAPRESelector();
+            initializeMap();
+            populateSidebar();
+        }
+
+        function initializeISAPRESelector() {
+            const selector = document.getElementById('isapreFilter');
+            const isapres = [...new Set(allProviders.map(p => p.isapre))].filter(Boolean);
+            
+            selector.innerHTML = '<option value="all">Todas las ISAPREs</option>';
+            
+            isapres.forEach(isapre => {
+                const option = document.createElement('option');
+                option.value = isapre;
+                option.textContent = isapre;
+                selector.appendChild(option);
+            });
+            
+            selector.addEventListener('change', function() {
+                currentISAPREFilter = this.value;
+                filterProviders();
+            });
+        }
+
+        function initializeMap() {
+            if (map) {
+                map.remove();
+            }
+            
+            map = L.map('map', {
+                center: [-33.4372, -70.6506],
+                zoom: 11,
+                zoomControl: true
+            });
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors',
+                maxZoom: 18
+            }).addTo(map);
+            
+            markersLayer = L.layerGroup().addTo(map);
+            addAllMarkers();
+        }
+
+        function addAllMarkers() {
+            if (!markersLayer) return;
+            
+            allMarkers = [];
+            markersLayer.clearLayers();
+            
+            const locationGroups = {};
+            
+            allProviders.forEach(provider => {
+                const locationKey = `${provider.lat.toFixed(6)}_${provider.lng.toFixed(6)}_${provider.name}`;
+                if (!locationGroups[locationKey]) {
+                    locationGroups[locationKey] = {
+                        ...provider,
+                        isapres: [provider.isapre]
+                    };
+                } else if (!locationGroups[locationKey].isapres.includes(provider.isapre)) {
+                    locationGroups[locationKey].isapres.push(provider.isapre);
+                }
+            });
+            
+            Object.values(locationGroups).forEach(provider => {
+                const marker = createMarker(provider);
+                if (marker) {
+                    markersLayer.addLayer(marker);
+                    allMarkers.push({ marker, provider });
+                }
+            });
+        }
+
+        function createMarker(provider) {
+            if (!provider.lat || !provider.lng) return null;
+            
+            const iconClass = `custom-marker ${provider.type}`;
+            const customIcon = L.divIcon({
+                className: iconClass,
+                iconSize: [24, 24],
+                iconAnchor: [12, 12],
+                popupAnchor: [0, -12]
+            });
+            
+            const isapreTags = provider.isapres.map(isapre => {
+                const className = isapre.toLowerCase().replace(/\s+/g, '-');
+                return `<span class="isapre-tag ${className}">${isapre}</span>`;
+            }).join(' ');
+            
+            const popupContent = `
+                <div class="popup-content">
+                    <div class="popup-title">${provider.name}</div>
+                    <div class="popup-address">${provider.address}</div>
+                    <div class="popup-isapres">${isapreTags}</div>
+                    <div class="popup-type">${provider.type.charAt(0).toUpperCase() + provider.type.slice(1)}</div>
+                </div>
+            `;
+            
+            const marker = L.marker([provider.lat, provider.lng], {
+                icon: customIcon
+            });
+            
+            // Configurar popup con opciones para que permanezca visible
+            marker.bindPopup(popupContent, {
+                closeButton: true,
+                autoClose: true,
+                closeOnClick: false,
+                maxWidth: 300,
+                className: 'custom-popup'
+            });
+            
+            return marker;
+        }
+
+        function populateSidebar() {
+            const providerList = document.getElementById('providerList');
+            if (!providerList || allProviders.length === 0) {
+                providerList.innerHTML = '<div class="error">No hay prestadores para mostrar</div>';
+                return;
+            }
+            
+            providerList.innerHTML = '';
+            
+            const uniqueProviders = [];
+            const seen = new Set();
+            
+            allProviders.forEach(provider => {
+                const key = `${provider.name}-${provider.lat.toFixed(6)}-${provider.lng.toFixed(6)}`;
+                if (!seen.has(key)) {
+                    seen.add(key);
+                    
+                    const providerISAPREs = allProviders
+                        .filter(p => p.name === provider.name && 
+                                   Math.abs(p.lat - provider.lat) < 0.001 && 
+                                   Math.abs(p.lng - provider.lng) < 0.001)
+                        .map(p => p.isapre);
+                    
+                    uniqueProviders.push({
+                        ...provider,
+                        isapres: [...new Set(providerISAPREs)]
+                    });
+                }
+            });
+            
+            uniqueProviders.forEach(provider => {
+                const providerElement = document.createElement('div');
+                providerElement.className = 'provider-item';
+                providerElement.dataset.type = provider.type;
+                providerElement.dataset.isapres = provider.isapres.join(',');
+                
+                const isapreTags = provider.isapres.map(isapre => {
+                    const className = isapre.toLowerCase().replace(/\s+/g, '-');
+                    return `<span class="isapre-tag ${className}">${isapre}</span>`;
+                }).join(' ');
+                
+                providerElement.innerHTML = `
+                    <div class="provider-name">${provider.name}</div>
+                    <div class="provider-address">${provider.address}</div>
+                    <div class="isapre-tags">${isapreTags}</div>
+                `;
+                
+                providerElement.addEventListener('click', () => {
+                    if (map) {
+                        // Cerrar todos los popups abiertos
+                        map.closePopup();
+                        
+                        // Encontrar el marker correspondiente
+                        let targetMarker = null;
+                        allMarkers.forEach(markerData => {
+                            const p = markerData.provider;
+                            if (Math.abs(p.lat - provider.lat) < 0.001 && 
+                                Math.abs(p.lng - provider.lng) < 0.001 &&
+                                p.name === provider.name) {
+                                targetMarker = markerData.marker;
+                            }
+                        });
+                        
+                        if (targetMarker) {
+                            // Centrar el mapa con la posición del marker
+                            map.setView([provider.lat, provider.lng], 15, {
+                                animate: true,
+                                duration: 0.5
+                            });
+                            
+                            // Esperar a que termine la animación del mapa y abrir popup
+                            setTimeout(() => {
+                                targetMarker.openPopup();
+                            }, 600);
+                        }
+                    }
+                });
+                
+                providerList.appendChild(providerElement);
+            });
+        }
+
+        function filterProviders() {
+            const providerItems = document.querySelectorAll('.provider-item');
+            
+            providerItems.forEach(item => {
+                const itemType = item.dataset.type;
+                const itemISAPREs = item.dataset.isapres ? item.dataset.isapres.split(',') : [];
+                
+                const typeMatch = currentTypeFilter === 'all' || itemType === currentTypeFilter;
+                const isapreMatch = currentISAPREFilter === 'all' || itemISAPREs.includes(currentISAPREFilter);
+                
+                if (typeMatch && isapreMatch) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            if (markersLayer) {
+                markersLayer.clearLayers();
+                
+                allMarkers.forEach(markerData => {
+                    const provider = markerData.provider;
+                    const typeMatch = currentTypeFilter === 'all' || provider.type === currentTypeFilter;
+                    const isapreMatch = currentISAPREFilter === 'all' || 
+                                      (provider.isapres && provider.isapres.includes(currentISAPREFilter));
+                    
+                    if (typeMatch && isapreMatch) {
+                        markersLayer.addLayer(markerData.marker);
+                    }
+                });
+            }
+        }
+
+        function loadSampleData() {
+            allProviders = [...sampleProviders];
+            initializeInterface();
+        }
+
+        function setupEventListeners() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    currentTypeFilter = this.dataset.type;
+                    filterProviders();
+                });
+            });
+
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    const searchTerm = e.target.value.toLowerCase();
+                    
+                    document.querySelectorAll('.provider-item').forEach(item => {
+                        const text = item.textContent.toLowerCase();
+                        
+                        if (text.includes(searchTerm)) {
+                            const itemType = item.dataset.type;
+                            const itemISAPREs = item.dataset.isapres ? item.dataset.isapres.split(',') : [];
+                            
+                            const typeMatch = currentTypeFilter === 'all' || itemType === currentTypeFilter;
+                            const isapreMatch = currentISAPREFilter === 'all' || itemISAPREs.includes(currentISAPREFilter);
+                            
+                            if (typeMatch && isapreMatch) {
+                                item.style.display = 'block';
+                            }
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
+            }
+        
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    const targetElement = document.getElementById(targetId);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            });
+
+            const ctaButton = document.querySelector('.cta-button');
+            if (ctaButton) {
+                ctaButton.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetElement = document.getElementById('mapa');
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            initializeMap();
+            loadProvidersFromGoogleSheets();
+        });
+    </script>
+</body>
+</html>
+
